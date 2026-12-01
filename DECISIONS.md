@@ -1,5 +1,10 @@
 # Decisions
 
+## Phase 6
+
+- Reuse one CSS envelope for home, vault and letter details. The colour and status props select appearance without changing the letter data.
+- Let the server authorize the letter and let Open Letter control its presentation. The page reveals the readable letter immediately, with a brief CSS transition for users who allow motion.
+
 ## Phase 4
 
 | Decision                                          | Alternatives considered                                     | Why it was chosen                                                                        | Viva talking point                                                           |

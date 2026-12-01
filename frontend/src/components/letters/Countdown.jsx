@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { getLetterById } from "../../services/api.js";
 import { countdownParts, secondsRemaining } from "../../utils/countdown.js";
+import styles from "./Countdown.module.css";
 
 function Countdown({ id, unlockAt, serverTime, receivedAt, onUnlocked }) {
   const [seconds, setSeconds] = useState(() =>
@@ -77,13 +78,20 @@ function Countdown({ id, unlockAt, serverTime, receivedAt, onUnlocked }) {
     return <p role="status">Checking whether your letter is ready…</p>;
 
   return (
-    <p role="timer" aria-label="Time remaining until unlock">
+    <div
+      className={styles.timer}
+      role="timer"
+      aria-label="Time remaining until unlock"
+    >
       {Object.entries(countdownParts(seconds)).map(([unit, value]) => (
-        <span key={unit}>
-          {value} {unit}{" "}
-        </span>
+        <div key={unit} className={styles.unit}>
+          <span className={styles.number}>
+            {String(value).padStart(2, "0")}
+          </span>
+          <span>{unit}</span>
+        </div>
       ))}
-    </p>
+    </div>
   );
 }
 

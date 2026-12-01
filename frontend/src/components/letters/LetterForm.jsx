@@ -33,7 +33,7 @@ function LetterForm({ letter, cancelTo = "/vault" }) {
   const requestRef = useRef(null);
 
   useEffect(() => {
-    titleRef.current.focus();
+    titleRef.current.focus({ preventScroll: true });
     return () => requestRef.current?.abort();
   }, []);
 
@@ -153,86 +153,119 @@ function LetterForm({ letter, cancelTo = "/vault" }) {
         noValidate
         className={styles.form}
       >
-        <fieldset disabled={pending} className={styles.fields}>
-          <label>
-            Title
-            <input
-              ref={titleRef}
-              name="title"
-              value={values.title}
-              onChange={changeField}
-              maxLength={TEXT_LIMITS.title}
-              aria-invalid={Boolean(errors.title)}
-            />
-            <small>
-              {values.title.length} / {TEXT_LIMITS.title} characters
-            </small>
-            <FieldError message={errors.title} />
-          </label>
-          <label>
-            Message
-            <textarea
-              name="message"
-              value={values.message}
-              onChange={changeField}
-              maxLength={TEXT_LIMITS.message}
-              rows={10}
-              aria-invalid={Boolean(errors.message)}
-            />
-            <small>
-              {wordCount} {wordCount === 1 ? "word" : "words"}
-            </small>
-            <FieldError message={errors.message} />
-          </label>
-          <div className={styles.row}>
-            <OptionField
-              name="category"
-              label="Category"
-              options={CATEGORIES}
-              value={values.category}
-              onChange={changeField}
-              error={errors.category}
-            />
-            <OptionField
-              name="mood"
-              label="Mood stamp (optional)"
-              options={MOODS}
-              value={values.mood}
-              onChange={changeField}
-              error={errors.mood}
-            />
-          </div>
-          <fieldset className={styles.colours}>
-            <legend>Envelope colour</legend>
-            <div className={styles.swatches}>
-              {ENVELOPE_COLORS.map((colour) => (
-                <label key={colour} data-envelope={colour}>
-                  <input
-                    type="radio"
-                    name="envelopeColor"
-                    value={colour}
-                    checked={values.envelopeColor === colour}
-                    onChange={changeField}
-                  />
-                  {colour}
+        <fieldset
+          disabled={pending}
+          className={styles.fields}
+          aria-label="Letter"
+        >
+          <div className={styles.panels}>
+            <section className={styles.writing} aria-label="Write your letter">
+              <label className={styles.fieldLabel} htmlFor="letter-title">
+                Title
+              </label>
+              <input
+                id="letter-title"
+                className={styles.titleInput}
+                ref={titleRef}
+                name="title"
+                value={values.title}
+                onChange={changeField}
+                maxLength={TEXT_LIMITS.title}
+                placeholder="Give your letter a title"
+                aria-invalid={Boolean(errors.title)}
+                aria-describedby="title-count title-error"
+              />
+              <small id="title-count">
+                {values.title.length} / {TEXT_LIMITS.title} characters
+              </small>
+              <FieldError id="title-error" message={errors.title} />
+
+              <div className={styles.messageHeader}>
+                <label className={styles.fieldLabel} htmlFor="letter-message">
+                  Message
                 </label>
-              ))}
-            </div>
-            <FieldError message={errors.envelopeColor} />
-          </fieldset>
-          <label>
-            Unlock date and time (local time)
-            <input
-              type="datetime-local"
-              name="unlockAt"
-              value={values.unlockAt}
-              onChange={changeField}
-              aria-invalid={Boolean(errors.unlockAt)}
-            />
-            <FieldError message={errors.unlockAt} />
-          </label>
+                <small id="word-count">
+                  {wordCount} {wordCount === 1 ? "word" : "words"}
+                </small>
+              </div>
+              <p className={styles.salutation}>Dear future me,</p>
+              <textarea
+                id="letter-message"
+                className={styles.messageInput}
+                name="message"
+                value={values.message}
+                onChange={changeField}
+                maxLength={TEXT_LIMITS.message}
+                rows={11}
+                aria-invalid={Boolean(errors.message)}
+                aria-describedby="word-count message-error"
+              />
+              <FieldError id="message-error" message={errors.message} />
+            </section>
+
+            <section
+              className={styles.settings}
+              aria-labelledby="letter-settings"
+            >
+              <h2 id="letter-settings">Letter settings</h2>
+              <OptionField
+                name="category"
+                label="Category"
+                options={CATEGORIES}
+                value={values.category}
+                onChange={changeField}
+                error={errors.category}
+              />
+              <OptionField
+                name="mood"
+                label="Mood stamp (optional)"
+                options={MOODS}
+                value={values.mood}
+                onChange={changeField}
+                error={errors.mood}
+              />
+              <fieldset className={styles.colours}>
+                <legend>Envelope colour</legend>
+                <div className={styles.swatches}>
+                  {ENVELOPE_COLORS.map((colour) => (
+                    <label key={colour} data-envelope={colour}>
+                      <input
+                        type="radio"
+                        name="envelopeColor"
+                        value={colour}
+                        checked={values.envelopeColor === colour}
+                        onChange={changeField}
+                        aria-invalid={Boolean(errors.envelopeColor)}
+                        aria-describedby="colour-error"
+                      />
+                      {colour}
+                    </label>
+                  ))}
+                </div>
+                <FieldError id="colour-error" message={errors.envelopeColor} />
+              </fieldset>
+              <div className={styles.field}>
+                <label className={styles.fieldLabel} htmlFor="unlock-at">
+                  Unlock date and time
+                </label>
+                <input
+                  id="unlock-at"
+                  type="datetime-local"
+                  name="unlockAt"
+                  value={values.unlockAt}
+                  onChange={changeField}
+                  aria-invalid={Boolean(errors.unlockAt)}
+                  aria-describedby="unlock-hint unlock-error"
+                />
+                <small id="unlock-hint">
+                  Choose when it can be opened, in your local time.
+                </small>
+                <FieldError id="unlock-error" message={errors.unlockAt} />
+              </div>
+            </section>
+          </div>
         </fieldset>
-        <div className="actions">
+        <div className={`actions ${styles.formActions}`}>
           <button className="button secondary" type="submit" disabled={locked}>
             {pending ? "Saving…" : letter ? "Save changes" : "Save as draft"}
           </button>
@@ -266,19 +299,27 @@ function LetterForm({ letter, cancelTo = "/vault" }) {
   );
 }
 
-function FieldError({ message }) {
-  return message ? <small className="form-error">{message}</small> : null;
+function FieldError({ id, message }) {
+  return (
+    <small id={id} className="form-error" hidden={!message}>
+      {message}
+    </small>
+  );
 }
 
 function OptionField({ name, label, options, value, onChange, error }) {
   return (
-    <label>
-      {label}
+    <div className={styles.field}>
+      <label className={styles.fieldLabel} htmlFor={name}>
+        {label}
+      </label>
       <select
+        id={name}
         name={name}
         value={value}
         onChange={onChange}
         aria-invalid={Boolean(error)}
+        aria-describedby={name + "-error"}
       >
         <option value="">None selected</option>
         {options.map((option) => (
@@ -287,8 +328,8 @@ function OptionField({ name, label, options, value, onChange, error }) {
           </option>
         ))}
       </select>
-      <FieldError message={error} />
-    </label>
+      <FieldError id={name + "-error"} message={error} />
+    </div>
   );
 }
 

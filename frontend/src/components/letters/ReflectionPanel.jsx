@@ -109,7 +109,7 @@ function ReflectionEditor({ id, reflection }) {
         </p>
       )}
       <p className={styles.writtenText}>{saved.content}</p>
-      <p>
+      <p className={styles.reflectionMeta}>
         Written {formatDateTime(saved.createdAt)} · Updated{" "}
         {formatDateTime(saved.updatedAt)}
       </p>
@@ -124,11 +124,9 @@ function ReflectionPanel({ id }) {
   const { data, status, error, retry } = useApiResource(getReflection, id);
   return (
     <section className={styles.reflection}>
+      <p className={styles.reflectionLabel}>Now</p>
       <h2>Then vs Now</h2>
-      <p>
-        Write about what has changed since you sent this letter to your future
-        self.
-      </p>
+      <p>Write about what has changed since you wrote this letter.</p>
       {status === "loading" && (
         <LoadingState label="Loading your reflection…" />
       )}

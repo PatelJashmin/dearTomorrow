@@ -1,53 +1,85 @@
 .card {
-  padding: var(--space-3);
+  position: relative;
+  height: 100%;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  transition:
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
-.card[data-envelope="cream"] {
-  background: var(--cream);
+.card:hover,
+.card:focus-within {
+  border-color: var(--forest);
+  box-shadow: 0 0.35rem 1rem var(--paper-shadow);
 }
-.card[data-envelope="blush"] {
-  background: var(--blush);
+.preview {
+  display: grid;
+  place-items: center;
+  min-height: 10.75rem;
+  padding: 2.15rem 1rem 1.35rem;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper), var(--envelope-colour) 31%);
 }
-.card[data-envelope="sage"] {
-  background: var(--sage);
+.preview .envelope {
+  width: min(66%, 13rem);
 }
-.card[data-envelope="sky"] {
-  background: var(--sky);
-}
-.card[data-envelope="lavender"] {
-  background: var(--lavender);
+.info {
+  padding: 1rem 1.1rem 1.15rem;
 }
 .heading {
   display: flex;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-1);
   align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1);
 }
 .card h2 {
-  font-size: 1.3rem;
+  font-size: clamp(1.6rem, 2vw, 2rem);
+}
+.link {
+  color: var(--ink);
+  text-decoration: none;
+}
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.link:hover {
+  text-decoration: underline;
 }
 .card p {
   margin-top: var(--space-1);
   color: var(--muted);
+  font-size: 0.9rem;
 }
 .category {
   text-transform: capitalize;
 }
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+}
 .badge {
   display: inline-block;
-  background: var(--paper);
+  padding: 0.18rem 0.5rem;
   border: 1px solid var(--line);
+  background: var(--canvas);
   border-radius: var(--radius);
-  padding: 0.16rem var(--space-1);
-  font-size: 0.875rem;
-  color: var(--muted);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
 }
 .badge[data-status="sealed"] {
-  color: var(--accent);
+  border-color: var(--sand);
+  background: var(--cream);
+  color: var(--ink);
 }
 .badge[data-status="unlocked"] {
-  color: var(--green);
+  border-color: var(--sage);
+  background: var(--sage-light);
+  color: var(--forest);
 }

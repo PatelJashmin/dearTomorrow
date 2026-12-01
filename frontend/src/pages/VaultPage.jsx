@@ -55,10 +55,24 @@ function VaultPage() {
       for (const letter of letters) counts[letter.status] += 1;
       content = (
         <>
-          <p>
-            All {letters.length} · Drafts {counts.draft} · Sealed{" "}
-            {counts.sealed} · Unlocked {counts.unlocked}
-          </p>
+          <dl className={styles.counts}>
+            <div>
+              <dt>All letters</dt>
+              <dd>{letters.length}</dd>
+            </div>
+            <div>
+              <dt>Drafts</dt>
+              <dd>{counts.draft}</dd>
+            </div>
+            <div>
+              <dt>Sealed</dt>
+              <dd>{counts.sealed}</dd>
+            </div>
+            <div>
+              <dt>Unlocked</dt>
+              <dd>{counts.unlocked}</dd>
+            </div>
+          </dl>
           <div className={styles.filters}>
             <label>
               Search by title
@@ -133,7 +147,17 @@ function VaultPage() {
 
   return (
     <section>
-      <h1>Letter Vault</h1>
+      <header className={styles.pageHeader}>
+        <div>
+          <h1>Letter Vault</h1>
+          <p>
+            Find the letters you’ve written and see when they’re ready to open.
+          </p>
+        </div>
+        <Link className="button" to="/compose">
+          Write a Letter
+        </Link>
+      </header>
       <FlashMessage />
       {content}
     </section>

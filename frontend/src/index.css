@@ -1,29 +1,60 @@
 :root {
-  --canvas: #f8f5ef;
+  --canvas: #f7f3eb;
   --paper: #fffcf6;
-  --ink: #282b24;
-  --muted: #575c50;
-  --accent: #563d34;
-  --on-accent: #fffcf6;
-  --green: #344f40;
-  --line: #dcd5c8;
-  --cream: #f7eddb;
-  --blush: #f7e9e6;
-  --sage: #ecf0e6;
-  --sky: #ebf0f3;
-  --lavender: #f1ebf4;
+  --forest: #34483d;
+  --forest-dark: #263a30;
+  --ink: #30332e;
+  --muted: #55584f;
+  --accent: var(--forest);
+  --on-accent: var(--paper);
+  --green: var(--forest);
+  --line: #d5ccbb;
+  --control-line: #8d897d;
+  --sand: #d8c8ae;
+  --sage: #a9b9a5;
+  --sage-light: #e9eee4;
+  --blush: #dfc1b9;
+  --cream: #eaddc3;
+  --sky: #b9cad6;
+  --lavender: #c9c1d7;
+  --envelope-colour: var(--cream);
+  --fold-line: #655d5130;
+  --paper-shadow: #3c352620;
+  --wax: #8a4a43;
+  --wax-edge: #a6655b;
+  --danger: #80392f;
+  --danger-light: #f4e4df;
   --space-1: 0.5rem;
   --space-2: 1rem;
   --space-3: 1.5rem;
   --space-4: 2rem;
-  --radius: 0.3rem;
-  --content-width: 64rem;
-  --heading-font: Georgia, "Times New Roman", serif;
-  --body-font: Arial, Helvetica, sans-serif;
+  --space-5: 3rem;
+  --radius: 0.25rem;
+  --content-width: 72rem;
+  --heading-font: "Cormorant Garamond", Georgia, serif;
+  --body-font: "DM Sans", Arial, sans-serif;
+  --reading-font: Georgia, "Times New Roman", serif;
   color: var(--ink);
   background: var(--canvas);
   font: 1rem/1.6 var(--body-font);
 }
+
+[data-envelope="cream"] {
+  --envelope-colour: var(--cream);
+}
+[data-envelope="sage"] {
+  --envelope-colour: var(--sage);
+}
+[data-envelope="blush"] {
+  --envelope-colour: var(--blush);
+}
+[data-envelope="sky"] {
+  --envelope-colour: var(--sky);
+}
+[data-envelope="lavender"] {
+  --envelope-colour: var(--lavender);
+}
+
 *,
 *::before,
 *::after {
@@ -32,34 +63,41 @@
 body,
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
 h1,
-h2 {
+h2,
+h3 {
   font-family: var(--heading-font);
   font-weight: 600;
-  line-height: 1.18;
+  line-height: 1.04;
   overflow-wrap: anywhere;
 }
 h1 {
-  font-size: clamp(2.2rem, 6vw, 3.8rem);
+  font-size: clamp(3rem, 6.5vw, 5.15rem);
+  letter-spacing: -0.025em;
 }
 h2 {
-  font-size: 1.5rem;
+  font-size: clamp(1.95rem, 3.9vw, 2.85rem);
+}
+h3 {
+  font-size: 1.6rem;
 }
 a {
-  color: var(--accent);
+  color: var(--forest);
+  text-underline-offset: 0.22em;
 }
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline: 2px solid var(--forest);
+  outline-offset: 4px;
 }
 button {
   font: inherit;
 }
 .intro {
-  max-width: 38rem;
+  max-width: 40rem;
   display: grid;
   gap: var(--space-2);
 }
@@ -68,27 +106,58 @@ button {
 }
 .actions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-1);
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-2);
 }
 .button {
-  display: inline-block;
-  padding: 0.55rem var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.8rem;
+  padding: 0.55rem 1.15rem;
   border: 1px solid var(--accent);
   border-radius: var(--radius);
   background: var(--accent);
   color: var(--on-accent);
+  text-align: center;
   text-decoration: none;
+  font-weight: 650;
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.button:not(:disabled):hover {
+  background: var(--forest-dark);
 }
 .button.secondary {
-  background: var(--paper);
+  background: transparent;
   color: var(--accent);
 }
-.button:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+.button.secondary:not(:disabled):hover {
+  background: var(--sage-light);
+}
+.button.danger {
+  background: var(--danger);
+  color: var(--paper);
+  border-color: var(--danger);
+}
+.button.danger:not(:disabled):hover {
+  background: color-mix(in srgb, var(--danger), var(--ink) 23%);
+}
+.button.destructive {
+  background: transparent;
+  color: var(--danger);
+  border-color: transparent;
+}
+.button.destructive:not(:disabled):hover {
+  background: var(--danger-light);
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 input,
@@ -96,8 +165,9 @@ select,
 textarea {
   width: 100%;
   min-width: 0;
-  padding: var(--space-1);
-  border: 1px solid var(--line);
+  min-height: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--control-line);
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
@@ -106,32 +176,62 @@ textarea {
 textarea {
   resize: vertical;
 }
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-}
 [aria-invalid="true"] {
-  border-color: var(--accent);
+  border-color: var(--danger);
 }
+
 dialog {
-  max-width: min(32rem, calc(100% - 2rem));
-  padding: var(--space-3);
+  width: min(31rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: clamp(1.35rem, 4vw, 2.4rem);
   border: 1px solid var(--line);
+  border-top: 4px solid var(--forest);
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
+  box-shadow: 0 0.7rem 2rem var(--paper-shadow);
+}
+dialog[open] {
+  animation: dialog-enter 180ms ease-out both;
+}
+dialog[data-destructive="true"] {
+  border-top-color: var(--danger);
 }
 dialog p {
   margin-top: var(--space-2);
 }
+dialog .actions {
+  margin-top: var(--space-3);
+  justify-content: flex-end;
+}
 dialog::backdrop {
-  background: rgb(0 0 0 / 35%);
+  background: #30332e65;
+}
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem);
+  }
 }
 .form-error {
-  color: var(--accent);
+  color: var(--danger);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .notice {
   margin-block: var(--space-2);
-  color: var(--green);
+  padding: 0.65rem var(--space-2);
+  border-inline-start: 2px solid var(--forest);
+  background: var(--sage-light);
+  color: var(--forest);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

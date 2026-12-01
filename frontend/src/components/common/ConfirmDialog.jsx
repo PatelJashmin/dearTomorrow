@@ -6,6 +6,7 @@ function ConfirmDialog({
   confirmLabel,
   cancelLabel = "Cancel",
   pending,
+  destructive = false,
   error,
   onConfirm,
   onCancel,
@@ -28,6 +29,7 @@ function ConfirmDialog({
     <dialog
       ref={dialogRef}
       aria-labelledby="confirmation-title"
+      data-destructive={destructive}
       onCancel={handleEscape}
     >
       <h2 id="confirmation-title">{title}</h2>
@@ -44,12 +46,11 @@ function ConfirmDialog({
           disabled={pending}
           onClick={onCancel}
         >
-          {" "}
-          {cancelLabel}{" "}
+          {cancelLabel}
         </button>
         <button
           type="button"
-          className="button"
+          className={destructive ? "button danger" : "button"}
           disabled={pending}
           onClick={onConfirm}
         >

@@ -77,5 +77,6 @@ ComposePage renders LetterForm, or EditDraftPage loads a draft first
 LetterDetailsPage shows Countdown while the letter is sealed
   Countdown advances the server timestamp using elapsed time
   At zero it requests details and passes an unlocked response to the page
-  For an unlocked letter, ReflectionPanel loads or edits the reflection separately
+  The unlocked page offers Open Letter and reveals the reading surface on selection
+  ReflectionPanel then loads or edits the reflection separately
 ```

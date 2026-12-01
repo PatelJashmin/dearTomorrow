@@ -9,6 +9,7 @@ import {
   LoadingState,
 } from "../components/common/ResourceStates.jsx";
 import { Countdown } from "../components/letters/Countdown.jsx";
+import { Envelope } from "../components/letters/Envelope.jsx";
 import { ReflectionPanel } from "../components/letters/ReflectionPanel.jsx";
 import { useApiResource } from "../hooks/useApiResource.js";
 import { deleteLetter, getLetterById, sealLetter } from "../services/api.js";
@@ -98,7 +99,7 @@ function DraftActions({ letter, onChanged }) {
               Seal letter
             </button>
             <button
-              className="button secondary"
+              className="button destructive"
               type="button"
               onClick={() => {
                 setError("");
@@ -129,6 +130,7 @@ function DraftActions({ letter, onChanged }) {
         <ConfirmDialog
           title="Delete this draft?"
           confirmLabel="Delete draft"
+          destructive
           pending={pending}
           onCancel={() => setAction("")}
           onConfirm={confirm}
@@ -143,7 +145,13 @@ function DraftActions({ letter, onChanged }) {
 function LetterDetail({ id }) {
   const resource = useApiResource(getLetterById, id);
   const [unlocked, setUnlocked] = useState(null);
+  const [opened, setOpened] = useState(false);
+  const paperTitleRef = useRef(null);
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (opened) paperTitleRef.current?.focus({ preventScroll: true });
+  }, [opened]);
 
   function refresh(message) {
     // Clear the current draft immediately after a successful seal, before reading again.
@@ -168,62 +176,32 @@ function LetterDetail({ id }) {
   }
 
   const letter = unlocked ? unlocked.data : resource.data;
+  const title = letter.title || "Untitled letter";
   const isDraft = letter.status === "draft";
+  const isSealed = letter.status === "sealed";
   const isUnlocked = letter.status === "unlocked";
-  const readable = isDraft || isUnlocked;
+  const showPaper = isDraft || (isUnlocked && opened);
 
   return (
-    <>
-      <article className={styles.detail}>
-        <h1>{letter.title || "Untitled letter"}</h1>
-        <div>
-          <StatusBadge status={letter.status} />
-        </div>
-        <dl className={styles.metadata}>
-          <div>
-            <dt>Created</dt>
-            <dd>{formatDateTime(letter.createdAt)}</dd>
+    <div className={styles.detail}>
+      {notice && (
+        <p className="notice" role="status">
+          {notice}
+        </p>
+      )}
+
+      {isSealed && (
+        <article className={styles.waiting}>
+          <div
+            className={styles.envelopeStage}
+            data-envelope={letter.envelopeColor}
+          >
+            <Envelope colour={letter.envelopeColor} />
           </div>
-          {isDraft && (
-            <div>
-              <dt>Last modified</dt>
-              <dd>{formatDateTime(letter.updatedAt)}</dd>
-            </div>
-          )}
-          {letter.sealedAt && (
-            <div>
-              <dt>Sealed</dt>
-              <dd>{formatDateTime(letter.sealedAt)}</dd>
-            </div>
-          )}
-          {letter.unlockAt && (
-            <div>
-              <dt>Unlock date</dt>
-              <dd>{formatDateTime(letter.unlockAt)}</dd>
-            </div>
-          )}
-          {letter.category && (
-            <div>
-              <dt>Category</dt>
-              <dd>{letter.category}</dd>
-            </div>
-          )}
-          {letter.envelopeColor && (
-            <div>
-              <dt>Envelope colour</dt>
-              <dd>{letter.envelopeColor}</dd>
-            </div>
-          )}
-          {readable && letter.mood && (
-            <div>
-              <dt>Mood</dt>
-              <dd>{letter.mood}</dd>
-            </div>
-          )}
-        </dl>
-        {letter.status === "sealed" && (
-          <>
-            <p>Your words are safely sealed until the day you chose.</p>
+          <div className={styles.waitingCopy}>
+            <StatusBadge status={letter.status} />
+            <h1>{title}</h1>
+            <p>Your words are waiting for the day you chose.</p>
             <Countdown
               id={id}
               unlockAt={letter.unlockAt}
@@ -231,20 +209,105 @@ function LetterDetail({ id }) {
               receivedAt={resource.receivedAt}
               onUnlocked={setUnlocked}
             />
-          </>
-        )}
-        {readable && typeof letter.message === "string" && (
-          <p className={styles.message}>{letter.message}</p>
-        )}
-        {isDraft && <DraftActions letter={letter} onChanged={refresh} />}
-        {notice && (
-          <p className="notice" role="status">
-            {notice}
-          </p>
-        )}
-      </article>
-      {isUnlocked && <ReflectionPanel id={id} />}
-    </>
+            <LetterMetadata letter={letter} />
+          </div>
+        </article>
+      )}
+
+      {isUnlocked && (
+        <section
+          className={styles.opening}
+          data-open={opened}
+          aria-hidden={opened || undefined}
+        >
+          <div
+            className={styles.envelopeStage}
+            data-envelope={letter.envelopeColor}
+          >
+            <Envelope colour={letter.envelopeColor} opening={opened} />
+          </div>
+          {!opened && (
+            <div className={styles.waitingCopy}>
+              <StatusBadge status={letter.status} />
+              <h1>{title}</h1>
+              <p>Your letter is ready to read.</p>
+              <button
+                className="button"
+                type="button"
+                onClick={() => setOpened(true)}
+              >
+                Open Letter
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {showPaper && (
+        <article className={styles.paper} data-revealed={isUnlocked}>
+          {isUnlocked && <p className={styles.paperLabel}>Then</p>}
+          <header className={styles.paperHeader}>
+            <h1 ref={paperTitleRef} tabIndex={isUnlocked ? -1 : undefined}>
+              {title}
+            </h1>
+            <StatusBadge status={letter.status} />
+          </header>
+          <LetterMetadata letter={letter} />
+          {letter.mood && (
+            <p className={styles.mood}>
+              Mood stamp <strong>{letter.mood}</strong>
+            </p>
+          )}
+          {typeof letter.message === "string" && (
+            <p className={styles.message}>{letter.message}</p>
+          )}
+          {isDraft && <DraftActions letter={letter} onChanged={refresh} />}
+        </article>
+      )}
+
+      {isUnlocked && opened && <ReflectionPanel id={id} />}
+    </div>
+  );
+}
+
+function LetterMetadata({ letter }) {
+  return (
+    <dl className={styles.metadata}>
+      <div>
+        <dt>Created</dt>
+        <dd>{formatDateTime(letter.createdAt)}</dd>
+      </div>
+      {letter.status === "draft" && (
+        <div>
+          <dt>Last modified</dt>
+          <dd>{formatDateTime(letter.updatedAt)}</dd>
+        </div>
+      )}
+      {letter.sealedAt && (
+        <div>
+          <dt>Sealed</dt>
+          <dd>{formatDateTime(letter.sealedAt)}</dd>
+        </div>
+      )}
+      {letter.unlockAt && (
+        <div>
+          <dt>Unlock date</dt>
+          <dd>{formatDateTime(letter.unlockAt)}</dd>
+        </div>
+      )}
+      {letter.category && (
+        <div>
+          <dt>Category</dt>
+          <dd className={styles.capitalize}>{letter.category}</dd>
+        </div>
+      )}
+      {letter.envelopeColor && (
+        <div>
+          <dt>Envelope colour</dt>
+          <dd className={styles.capitalize}>{letter.envelopeColor}</dd>
+        </div>
+      )}
+    </dl>
   );
 }
 

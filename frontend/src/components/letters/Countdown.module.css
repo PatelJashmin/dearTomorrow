@@ -1,0 +1,19 @@
+.timer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr));
+  gap: 0.65rem;
+  max-width: 29rem;
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--line);
+}
+.unit {
+  display: grid;
+  justify-items: center;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.number {
+  color: var(--forest);
+  font: 600 clamp(2.4rem, 5vw, 3.7rem) / 1 var(--heading-font);
+  font-variant-numeric: lining-nums tabular-nums;
+}

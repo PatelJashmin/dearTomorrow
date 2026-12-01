@@ -7,6 +7,7 @@ function Navbar() {
     <header className={styles.header}>
       <div className={styles.bar}>
         <Link className={styles.brand} to="/">
+          <span className={styles.mark} aria-hidden="true" />
           Dear Tomorrow
         </Link>
         <nav className={styles.nav} aria-label="Main navigation">

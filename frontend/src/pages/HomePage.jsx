@@ -1,33 +1,72 @@
 import { Link } from "react-router";
 
+import { Envelope } from "../components/letters/Envelope.jsx";
+import styles from "./HomePage.module.css";
+
+const steps = [
+  ["Write", "Put down what you want to remember."],
+  ["Seal", "Choose the day you’ll read it."],
+  ["Wait", "Let a little time pass."],
+  ["Open", "Read what your past self wrote."],
+  ["Reflect", "Notice what has changed."],
+];
+
 function HomePage() {
   return (
-    <section className="intro">
-      <h1>Dear Tomorrow</h1>
-      <p>A little piece of today, saved for tomorrow.</p>
-      <p>
-        Write a letter to your future self, seal it for a date you choose, and
-        come back to read it when that day arrives.
-      </p>
-      <div className="actions">
-        <Link className="button" to="/compose">
-          Write a Letter
-        </Link>
-        <Link className="button secondary" to="/vault">
-          Visit the Letter Vault
-        </Link>
-      </div>
-      <section>
-        <h2>How it works</h2>
-        <ol>
-          <li>Write your thoughts and memories.</li>
-          <li>Seal your letter for a date you choose.</li>
-          <li>Wait until the unlock date arrives.</li>
-          <li>Open and read your original letter.</li>
-          <li>Reflect on what has changed.</li>
+    <>
+      <section className={styles.hero}>
+        <div className={styles.heroCopy}>
+          <h1>
+            Some words are worth <em>waiting for.</em>
+          </h1>
+          <p>
+            Write a letter to the person you’re becoming. Seal your thoughts,
+            choose a date, and meet a little piece of your past when tomorrow
+            arrives.
+          </p>
+          <div className="actions">
+            <Link className="button" to="/compose">
+              Write a Letter
+            </Link>
+            <Link className="button secondary" to="/vault">
+              Visit Your Vault
+            </Link>
+          </div>
+        </div>
+        <div className={styles.stationery} aria-hidden="true">
+          <div className={styles.note}>
+            <span>Dear me,</span>
+          </div>
+          <Envelope
+            colour="blush"
+            status="sealed"
+            className={styles.backEnvelope}
+          />
+          <Envelope
+            colour="sage"
+            status="sealed"
+            className={styles.frontEnvelope}
+          />
+        </div>
+      </section>
+
+      <section className={styles.workflow} aria-labelledby="workflow-title">
+        <h2 id="workflow-title">How it works</h2>
+        <ol className={styles.steps}>
+          {steps.map(([name, description]) => (
+            <li key={name}>
+              <h3>{name}</h3>
+              <p>{description}</p>
+            </li>
+          ))}
         </ol>
       </section>
-    </section>
+
+      <section className={styles.closing}>
+        <h2>A little piece of today, saved for tomorrow.</h2>
+        <Link to="/compose">Write your first letter</Link>
+      </section>
+    </>
   );
 }
 

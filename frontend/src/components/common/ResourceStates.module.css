@@ -1,5 +1,5 @@
 .state {
-  padding: var(--space-3);
+  padding: clamp(1.3rem, 4vw, 2.4rem);
   margin-top: var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -10,14 +10,22 @@
 }
 .state p {
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 .state a,
 .state button {
   margin-top: var(--space-2);
 }
 .skeleton {
-  min-height: 3.5rem;
-  border-radius: var(--radius);
-  background: var(--canvas);
+  min-height: 5rem;
   margin-top: var(--space-2);
+  border: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(
+        to bottom,
+        transparent 0 1rem,
+        var(--line) 1rem calc(1rem + 1px)
+      )
+      center / 82% 78% no-repeat,
+    var(--canvas);
 }

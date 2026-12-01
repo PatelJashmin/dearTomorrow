@@ -1,0 +1,129 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 5vw, 4.5rem);
+  align-items: center;
+}
+.heroCopy h1 {
+  max-width: 10ch;
+  font-size: clamp(3.9rem, 7.35vw, 7.15rem);
+  line-height: 0.88;
+}
+.heroCopy h1 em {
+  color: var(--accent);
+  font-weight: 500;
+}
+.heroCopy p {
+  max-width: 32rem;
+  margin-block: var(--space-3) var(--space-4);
+  color: var(--muted);
+  font-size: clamp(1rem, 1.5vw, 1.18rem);
+}
+.stationery {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.07;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 27% 24%,
+    var(--paper),
+    var(--sand) 100%
+  );
+  border: 1px solid var(--line);
+}
+.stationery::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0.25;
+  background: repeating-linear-gradient(
+    120deg,
+    transparent 0 4px,
+    var(--fold-line) 4px 5px
+  );
+}
+.note {
+  position: absolute;
+  inset: 13% 38% 23% 15%;
+  padding: clamp(1.15rem, 3vw, 2.25rem);
+  rotate: -12deg;
+  background:
+    repeating-linear-gradient(
+        to bottom,
+        transparent 0 1.05rem,
+        var(--line) 1.05rem calc(1.05rem + 1px)
+      )
+      center 75% / 72% 44% no-repeat,
+    var(--paper);
+  box-shadow: 0 0.4rem 1.4rem var(--paper-shadow);
+  border: 1px solid var(--line);
+  color: var(--forest);
+  font: italic 600 clamp(1.05rem, 2.3vw, 2.1rem) / 1.1 var(--heading-font);
+}
+.backEnvelope,
+.frontEnvelope {
+  position: absolute;
+  width: 61%;
+}
+.backEnvelope {
+  top: 19%;
+  right: 9%;
+  rotate: 14deg;
+}
+.frontEnvelope {
+  bottom: 11%;
+  left: 21%;
+  rotate: -8deg;
+  width: 66%;
+}
+.workflow {
+  margin-top: clamp(3rem, 8vw, 6rem);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: 0;
+  margin-block: var(--space-3) 0;
+  list-style: none;
+}
+.steps li {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-2);
+}
+.steps h3 {
+  font-size: 1.9rem;
+}
+.steps p {
+  color: var(--muted);
+  margin-top: var(--space-1);
+}
+.closing {
+  margin-top: clamp(3rem, 7vw, 5rem);
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  text-align: center;
+  background: var(--sage-light);
+}
+.closing a {
+  display: inline-block;
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 48rem) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .heroCopy h1 {
+    max-width: 12ch;
+    font-size: clamp(3.45rem, 12vw, 5rem);
+  }
+  .stationery {
+    aspect-ratio: 1.27;
+  }
+  .steps {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  }
+}

@@ -53,6 +53,8 @@ The example sets `VITE_API_URL=http://127.0.0.1:3000/api/v1`. Update it if the b
 
 ### Frontend structure and routes
 
+If the Vault reports a connection error while both servers are running, check that the backend port matches `VITE_API_URL` and that `CORS_ORIGIN` matches the browser's exact origin. For local development, an explicit `CORS_ORIGIN=*` also allows browser requests.
+
 `frontend/src` contains `main.jsx` and `App.jsx` for React and routing, reusable layout and states in `components/`, route screens in `pages/`, request state in `hooks/`, the eight Fetch functions in `services/api.js`, and shared options and date formatting in `constants/` and `utils/`.
 
 | Route               | Current behavior                                                            |
@@ -68,7 +70,7 @@ Choose an unlock date and time in your local timezone. Drafts can have incomplet
 
 The countdown uses the backend's `X-Server-Time` and browser elapsed time. At zero it checks the backend, retries briefly if the letter is still sealed, and offers a manual retry if needed. The original message and reflection are displayed separately after the backend confirms the unlock.
 
-Detailed stationery styling, writing prompts, and the envelope-opening experience are planned for later phases.
+Dear Tomorrow uses an editorial stationery layout, with paper writing and reading surfaces and envelope artwork in the five supported colours. Once the server returns an unlocked letter, select **Open Letter** to reveal it. The opening transition respects the device's reduced-motion setting. Writing prompts remain a later enhancement.
 
 From `frontend/`, run `npm test` for API client, form validation, date conversion, filtering, and countdown tests, `npm run lint` for linting, and `npm run build` to produce `dist/`. Stop the frontend dev server before running `npm run preview`. Preview uses the same `http://localhost:5173` origin so the default backend CORS rule applies.
 

@@ -7,6 +7,7 @@ import {
 import { LetterForm } from "../components/letters/LetterForm.jsx";
 import { useApiResource } from "../hooks/useApiResource.js";
 import { getLetterById } from "../services/api.js";
+import styles from "./Letters.module.css";
 
 function EditDraft({ id }) {
   const {
@@ -43,7 +44,12 @@ function EditDraftPage() {
   const { id } = useParams();
   return (
     <section>
-      <h1>Edit Draft</h1>
+      <header className={styles.pageHeader}>
+        <div>
+          <h1>Edit Draft</h1>
+          <p>Make any changes you want before sealing your letter.</p>
+        </div>
+      </header>
       <EditDraft id={id} key={id} />
     </section>
   );
