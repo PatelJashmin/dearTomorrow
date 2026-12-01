@@ -1,0 +1,92 @@
+:root {
+  --canvas: #f8f5ef;
+  --paper: #fffcf6;
+  --ink: #282b24;
+  --muted: #575c50;
+  --accent: #563d34;
+  --on-accent: #fffcf6;
+  --green: #344f40;
+  --line: #dcd5c8;
+  --cream: #f7eddb;
+  --blush: #f7e9e6;
+  --sage: #ecf0e6;
+  --sky: #ebf0f3;
+  --lavender: #f1ebf4;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --radius: 0.3rem;
+  --content-width: 64rem;
+  --heading-font: Georgia, "Times New Roman", serif;
+  --body-font: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  font: 1rem/1.6 var(--body-font);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--heading-font);
+  font-weight: 600;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
+}
+h2 {
+  font-size: 1.5rem;
+}
+a {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button {
+  font: inherit;
+}
+.intro {
+  max-width: 38rem;
+  display: grid;
+  gap: var(--space-2);
+}
+.intro p {
+  color: var(--muted);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.button {
+  display: inline-block;
+  padding: 0.55rem var(--space-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+.button.secondary {
+  background: var(--paper);
+  color: var(--accent);
+}
+.button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}

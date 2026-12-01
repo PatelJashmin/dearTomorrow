@@ -3,8 +3,12 @@ import { describe, expect, it } from "vitest";
 import { validateDraft, validateId } from "./validation.utils.js";
 
 describe("draft validation", () => {
-  it("converts offset timestamps to the same UTC instant", () => {
-    const { unlockAt } = validateDraft({ unlockAt: "2028-02-29T18:30+05:30" });
+  it.each([
+    "2028-02-29T18:30+05:30",
+    "2028-02-29T09:00:00-04:00",
+    "2028-02-29T13:00:00.000Z",
+  ])("converts %s to the same UTC instant", (value) => {
+    const { unlockAt } = validateDraft({ unlockAt: value });
     expect(unlockAt.toISOString()).toBe("2028-02-29T13:00:00.000Z");
   });
 

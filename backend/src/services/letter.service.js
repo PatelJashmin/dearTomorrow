@@ -89,17 +89,30 @@ const sealDraft = async (id) => {
     throw invalidField("unlockAt", "Choose an unlock time in the future.");
   }
 
-  // An intervening edit changes the version and invalidates the validated snapshot.
+  const version = draft.__v ?? null;
+  // Check the validated version and deadline again when MongoDB executes the write.
   const letter = await Letter.findOneAndUpdate(
-    { _id: id, sealedAt: null, __v: draft.__v ?? null },
+    {
+      _id: id,
+      sealedAt: null,
+      __v: version,
+      $expr: { $gt: ["$unlockAt", "$$NOW"] },
+    },
     { $set: { sealedAt: now }, $inc: { __v: 1 } },
     { returnDocument: "after", runValidators: true },
   )
     .select(summaryFields)
     .lean();
   if (!letter) {
-    await rejectDraftWrite(
-      id,
+    const current = await Letter.findById(id).select("sealedAt __v").lean();
+    if (!current) {
+      throw new ApiError(404, "Letter not found.");
+    }
+    if (current.sealedAt == null && (current.__v ?? null) === version) {
+      throw invalidField("unlockAt", "Choose an unlock time in the future.");
+    }
+    throw new ApiError(
+      409,
       "The draft changed while sealing. Reload it and try again.",
     );
   }

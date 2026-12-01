@@ -1,3 +1,5 @@
+INSTRUCTIONS.md
+
 # Logs
 logs
 *.log
@@ -65,9 +67,10 @@ web_modules/
 # Yarn Integrity file
 .yarn-integrity
 
-# dotenv environment variable files
+# Local environment files
 .env
 .env.*
+.envrc
 !.env.example
 
 # parcel-bundler cache (https://parceljs.org/)

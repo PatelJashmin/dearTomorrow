@@ -17,6 +17,9 @@ describe("letter status and access", () => {
       "sealed",
     );
     expect(getLetterStatus(letter, unlockAt)).toBe("unlocked");
+    expect(getLetterStatus(letter, new Date(unlockAt.getTime() + 1))).toBe(
+      "unlocked",
+    );
     expect(serializeLetterDetail(letter, unlockAt)).toMatchObject({
       status: "unlocked",
       message: letter.message,

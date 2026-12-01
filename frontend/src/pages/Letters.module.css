@@ -1,0 +1,37 @@
+.letters {
+  padding: 0;
+  margin: var(--space-3) 0 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-2);
+}
+.back {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+}
+.detail {
+  display: grid;
+  gap: var(--space-2);
+}
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-block: var(--space-2);
+}
+.metadata dt {
+  color: var(--muted);
+}
+.metadata dd {
+  margin: 0;
+  text-transform: capitalize;
+}
+.message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: var(--radius);
+}

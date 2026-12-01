@@ -1,0 +1,53 @@
+.card {
+  padding: var(--space-3);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.card[data-envelope="cream"] {
+  background: var(--cream);
+}
+.card[data-envelope="blush"] {
+  background: var(--blush);
+}
+.card[data-envelope="sage"] {
+  background: var(--sage);
+}
+.card[data-envelope="sky"] {
+  background: var(--sky);
+}
+.card[data-envelope="lavender"] {
+  background: var(--lavender);
+}
+.heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: baseline;
+}
+.card h2 {
+  font-size: 1.3rem;
+}
+.card p {
+  margin-top: var(--space-1);
+  color: var(--muted);
+}
+.category {
+  text-transform: capitalize;
+}
+.badge {
+  display: inline-block;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.16rem var(--space-1);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.badge[data-status="sealed"] {
+  color: var(--accent);
+}
+.badge[data-status="unlocked"] {
+  color: var(--green);
+}

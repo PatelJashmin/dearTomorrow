@@ -1,0 +1,23 @@
+.state {
+  padding: var(--space-3);
+  margin-top: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.state h2 {
+  margin-bottom: var(--space-1);
+}
+.state p {
+  color: var(--muted);
+}
+.state a,
+.state button {
+  margin-top: var(--space-2);
+}
+.skeleton {
+  min-height: 3.5rem;
+  border-radius: var(--radius);
+  background: var(--canvas);
+  margin-top: var(--space-2);
+}
