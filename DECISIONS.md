@@ -29,3 +29,8 @@
 | Project private fields only when readable       | Loading full documents and removing private fields before sending     | A MongoDB filter can check access in the same operation that selects message and mood                                                 | The serializer also omits both fields from sealed detail                                               |
 | Return server time in a response header         | Adding a dedicated clock endpoint or changing the response data shape | React can anchor its countdown to the time used for the status in the same response                                                   | The model derives status without background jobs                                                       |
 | Define a small envelope palette and text limits | Accepting arbitrary colours and unbounded text                        | The API and schema can validate the same values that the React form offers                                                            | The palette retains `sage` from the foundation and adds `cream`, `blush`, `sky`, and `lavender`        |
+
+## Phase 5
+
+- Compose and Edit Draft use one controlled letter form. Saving first gives sealing a stable draft ID and lets the user correct a failed seal.
+- The countdown advances the last server timestamp using elapsed browser time. The API response controls when the page can render the original message.

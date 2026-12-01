@@ -2,7 +2,7 @@
 
 Dear Tomorrow is a digital time capsule for letters to your future self. Save a draft, seal it for a future date, and add a separate reflection after it unlocks. Letters stay in the app.
 
-The backend uses Node.js, Express, Mongoose, and MongoDB Atlas. It supports draft creation, editing, and deletion, plus sealing, timed reading, and reflections. The frontend foundation uses React, Vite, React Router, CSS Modules, and native Fetch. [API reference](API_DOCUMENTATION.md)
+The backend uses Node.js, Express, Mongoose, and MongoDB Atlas. It supports draft creation, editing, and deletion, plus sealing, timed reading, and reflections. The frontend uses React, Vite, React Router, CSS Modules, and native Fetch. [API reference](API_DOCUMENTATION.md)
 
 ## Run the backend
 
@@ -55,17 +55,21 @@ The example sets `VITE_API_URL=http://127.0.0.1:3000/api/v1`. Update it if the b
 
 `frontend/src` contains `main.jsx` and `App.jsx` for React and routing, reusable layout and states in `components/`, route screens in `pages/`, request state in `hooks/`, the eight Fetch functions in `services/api.js`, and shared options and date formatting in `constants/` and `utils/`.
 
-| Route               | Current behavior                                                                  |
-| ------------------- | --------------------------------------------------------------------------------- |
-| `/`                 | Introduces the app and links to Compose and the Vault                             |
-| `/compose`          | Provides the Compose page foundation                                              |
-| `/vault`            | Fetches and displays real letter summaries, with loading, empty, and retry states |
-| `/letters/:id`      | Fetches a letter and shows its server-authorized fields                           |
-| `/letters/:id/edit` | Provides the edit route and a link back to the letter                             |
-| `*`                 | Shows the app's Not Found page                                                    |
+| Route               | Current behavior                                                            |
+| ------------------- | --------------------------------------------------------------------------- |
+| `/`                 | Introduces the app and links to Compose and the Vault                       |
+| `/compose`          | Write a letter, save an incomplete draft, or confirm sealing                |
+| `/vault`            | Browse summaries with status counts, search, filters, and sorting           |
+| `/letters/:id`      | Manage a draft, check the countdown, or read an unlocked letter and reflect |
+| `/letters/:id/edit` | Update a draft or save and seal it using the shared form                    |
+| `*`                 | Shows the app's Not Found page                                              |
 
-The full editor and submission workflows, draft actions, search and filtering, countdown, reading experience, and reflection editor are scheduled for later phases.
+Choose an unlock date and time in your local timezone. Drafts can have incomplete fields and past dates. Sealing requires complete fields and a future date. If draft creation succeeds and sealing fails, the form retains the saved draft ID for retry. If creation has an uncertain outcome, check the vault before submitting again.
 
-From `frontend/`, run `npm test` for API client tests, `npm run lint` for linting, and `npm run build` to produce `dist/`. Stop the frontend dev server before running `npm run preview`. Preview uses the same `http://localhost:5173` origin so the default backend CORS rule applies.
+The countdown uses the backend's `X-Server-Time` and browser elapsed time. At zero it checks the backend, retries briefly if the letter is still sealed, and offers a manual retry if needed. The original message and reflection are displayed separately after the backend confirms the unlock.
+
+Detailed stationery styling, writing prompts, and the envelope-opening experience are planned for later phases.
+
+From `frontend/`, run `npm test` for API client, form validation, date conversion, filtering, and countdown tests, `npm run lint` for linting, and `npm run build` to produce `dist/`. Stop the frontend dev server before running `npm run preview`. Preview uses the same `http://localhost:5173` origin so the default backend CORS rule applies.
 
 The API binds to `127.0.0.1` and is intended for a single-user classroom demonstration. It has no application authentication and is unsuitable for publicly hosting private letters from multiple users.

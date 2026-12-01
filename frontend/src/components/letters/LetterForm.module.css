@@ -1,0 +1,71 @@
+.form {
+  max-width: 46rem;
+  margin-top: var(--space-3);
+}
+.fields,
+.colours {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.fields,
+.fields label {
+  display: grid;
+  gap: var(--space-1);
+}
+.fields {
+  gap: var(--space-2);
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-2);
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.swatches label {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-1);
+  text-transform: capitalize;
+}
+.swatches label:has(input:checked) {
+  outline: 2px solid var(--accent);
+}
+.swatches input {
+  width: auto;
+}
+
+.reflection,
+.writtenText {
+  margin-block: var(--space-3);
+}
+.reflectionField {
+  display: grid;
+  gap: var(--space-1);
+}
+.writtenText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.swatches label[data-envelope="cream"] {
+  background: var(--cream);
+}
+.swatches label[data-envelope="blush"] {
+  background: var(--blush);
+}
+.swatches label[data-envelope="sage"] {
+  background: var(--sage);
+}
+.swatches label[data-envelope="sky"] {
+  background: var(--sky);
+}
+.swatches label[data-envelope="lavender"] {
+  background: var(--lavender);
+}

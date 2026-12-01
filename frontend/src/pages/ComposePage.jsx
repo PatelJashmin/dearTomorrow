@@ -1,11 +1,10 @@
-import { Link } from "react-router";
+import { LetterForm } from "../components/letters/LetterForm.jsx";
 
 function ComposePage() {
   return (
-    <section className="intro">
+    <section>
       <h1>Write a Letter</h1>
-      <p>The letter editor is coming in the next phase.</p>
-      <Link to="/vault">Visit the Letter Vault</Link>
+      <LetterForm />
     </section>
   );
 }

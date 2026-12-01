@@ -63,3 +63,19 @@ frontend/src/main.jsx starts React and BrowserRouter
       The hook cancels outdated requests and stores the result or error
     The page renders loading, empty, error or letter content using the response
 ```
+
+## Frontend draft and reflection writes
+
+```text
+ComposePage renders LetterForm, or EditDraftPage loads a draft first
+  LetterForm validates fields and confirms sealing with ConfirmDialog
+    api.js creates or updates the draft
+    When sealing, the form saves the draft ID before requesting the seal
+    Success navigates to Letter Details with a notice
+    Failure keeps inputs and any known draft ID
+
+LetterDetailsPage shows Countdown while the letter is sealed
+  Countdown advances the server timestamp using elapsed time
+  At zero it requests details and passes an unlocked response to the page
+  For an unlocked letter, ReflectionPanel loads or edits the reflection separately
+```

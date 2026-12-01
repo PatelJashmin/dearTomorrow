@@ -1,79 +1,250 @@
-import { useCallback } from "react";
-import { Link, useParams } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
 
 import { StatusBadge } from "../components/StatusBadge.jsx";
+import { ConfirmDialog } from "../components/common/ConfirmDialog.jsx";
+import { FlashMessage } from "../components/common/FlashMessage.jsx";
 import {
   ErrorState,
   LoadingState,
 } from "../components/common/ResourceStates.jsx";
+import { Countdown } from "../components/letters/Countdown.jsx";
+import { ReflectionPanel } from "../components/letters/ReflectionPanel.jsx";
 import { useApiResource } from "../hooks/useApiResource.js";
-import { getLetterById } from "../services/api.js";
-import { formatDate } from "../utils/date.js";
+import { deleteLetter, getLetterById, sealLetter } from "../services/api.js";
+import { formatDateTime } from "../utils/date.js";
+import { validateSeal } from "../utils/letter.js";
 import styles from "./Letters.module.css";
 
-function LetterDetail({ id }) {
-  const load = useCallback((options) => getLetterById(id, options), [id]);
-  const { data: letter, status, error, retry } = useApiResource(load);
+function DraftActions({ letter, onChanged }) {
+  const navigate = useNavigate();
+  const [action, setAction] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const [reviewRequired, setReviewRequired] = useState(false);
+  const requestRef = useRef(null);
 
-  if (status === "loading")
-    return (
-      <>
-        <h1>Letter Details</h1>
-        <LoadingState label="Loading your letter…" />
-      </>
-    );
-  if (status === "error")
-    return (
-      <>
-        <h1>Letter Details</h1>
-        <ErrorState
-          title={
-            error.statusCode === 404
-              ? "Letter not found"
-              : "Could not load the letter"
-          }
-          error={error}
-          onRetry={retry}
-        />
-      </>
-    );
+  useEffect(() => () => requestRef.current?.abort(), []);
 
-  const readable = letter.status === "draft" || letter.status === "unlocked";
+  function openSeal() {
+    const problems = Object.values(validateSeal(letter));
+    if (problems.length) {
+      setError(problems.join(" "));
+      return;
+    }
+    setError("");
+    setAction("seal");
+  }
+
+  async function confirm() {
+    if (requestRef.current) return;
+    const request = new AbortController();
+    requestRef.current = request;
+    setPending(true);
+    setError("");
+    try {
+      if (action === "seal") {
+        await sealLetter(letter.id, { signal: request.signal });
+        if (!request.signal.aborted) onChanged("Letter sealed.");
+      } else {
+        await deleteLetter(letter.id, { signal: request.signal });
+        if (!request.signal.aborted)
+          navigate("/vault", {
+            replace: true,
+            state: { notice: "Draft deleted." },
+          });
+      }
+    } catch (failure) {
+      if (request.signal.aborted) return;
+      const details = (failure.errors ?? []).map((issue) => issue.message);
+      setError([failure.message, ...details].join(" "));
+      setAction("");
+      if (
+        failure.statusCode === 409 ||
+        failure.statusCode === 404 ||
+        failure.kind === "network" ||
+        failure.kind === "response" ||
+        failure.statusCode >= 500
+      ) {
+        setReviewRequired(true);
+      }
+    } finally {
+      requestRef.current = null;
+      if (!request.signal.aborted) setPending(false);
+    }
+  }
+
   return (
-    <article className={styles.detail}>
-      <h1>{letter.title || "Untitled letter"}</h1>
-      <div>
-        <StatusBadge status={letter.status} />
+    <>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="actions">
+        {reviewRequired ? (
+          <button className="button secondary" onClick={() => onChanged("")}>
+            Reload letter
+          </button>
+        ) : (
+          <>
+            <Link
+              className="button secondary"
+              to={`/letters/${letter.id}/edit`}
+            >
+              Edit draft
+            </Link>
+            <button className="button" type="button" onClick={openSeal}>
+              Seal letter
+            </button>
+            <button
+              className="button secondary"
+              type="button"
+              onClick={() => {
+                setError("");
+                setAction("delete");
+              }}
+            >
+              Delete draft
+            </button>
+          </>
+        )}
       </div>
-      <dl className={styles.metadata}>
-        <div>
-          <dt>Created</dt>
-          <dd>{formatDate(letter.createdAt)}</dd>
-        </div>
-        <div>
-          <dt>Unlock date</dt>
-          <dd>{formatDate(letter.unlockAt)}</dd>
-        </div>
-        {letter.category && (
-          <div>
-            <dt>Category</dt>
-            <dd>{letter.category}</dd>
-          </div>
-        )}
-        {readable && letter.mood && (
-          <div>
-            <dt>Mood</dt>
-            <dd>{letter.mood}</dd>
-          </div>
-        )}
-      </dl>
-      {letter.status === "sealed" && (
-        <p>This letter will be available on its unlock date.</p>
+      {action === "seal" && (
+        <ConfirmDialog
+          title="Seal this letter?"
+          confirmLabel="Seal letter"
+          pending={pending}
+          onCancel={() => setAction("")}
+          onConfirm={confirm}
+        >
+          <p>
+            Once sealed, this letter cannot be edited, deleted or opened until
+            its selected unlock date.
+          </p>
+          <p>Unlocks {formatDateTime(letter.unlockAt)}.</p>
+        </ConfirmDialog>
       )}
-      {readable && typeof letter.message === "string" && (
-        <p className={styles.message}>{letter.message}</p>
+      {action === "delete" && (
+        <ConfirmDialog
+          title="Delete this draft?"
+          confirmLabel="Delete draft"
+          pending={pending}
+          onCancel={() => setAction("")}
+          onConfirm={confirm}
+        >
+          <p>This will permanently remove the draft.</p>
+        </ConfirmDialog>
       )}
-    </article>
+    </>
+  );
+}
+
+function LetterDetail({ id }) {
+  const resource = useApiResource(getLetterById, id);
+  const [unlocked, setUnlocked] = useState(null);
+  const [notice, setNotice] = useState("");
+
+  function refresh(message) {
+    // Clear the current draft immediately after a successful seal, before reading again.
+    setNotice(message);
+    resource.retry();
+  }
+
+  if (resource.status === "loading")
+    return <LoadingState label="Loading your letter…" />;
+  if (resource.status === "error") {
+    const title =
+      resource.error.statusCode === 404
+        ? "Letter not found"
+        : "Could not load the letter";
+    return (
+      <ErrorState
+        title={title}
+        error={resource.error}
+        onRetry={resource.retry}
+      />
+    );
+  }
+
+  const letter = unlocked ? unlocked.data : resource.data;
+  const isDraft = letter.status === "draft";
+  const isUnlocked = letter.status === "unlocked";
+  const readable = isDraft || isUnlocked;
+
+  return (
+    <>
+      <article className={styles.detail}>
+        <h1>{letter.title || "Untitled letter"}</h1>
+        <div>
+          <StatusBadge status={letter.status} />
+        </div>
+        <dl className={styles.metadata}>
+          <div>
+            <dt>Created</dt>
+            <dd>{formatDateTime(letter.createdAt)}</dd>
+          </div>
+          {isDraft && (
+            <div>
+              <dt>Last modified</dt>
+              <dd>{formatDateTime(letter.updatedAt)}</dd>
+            </div>
+          )}
+          {letter.sealedAt && (
+            <div>
+              <dt>Sealed</dt>
+              <dd>{formatDateTime(letter.sealedAt)}</dd>
+            </div>
+          )}
+          {letter.unlockAt && (
+            <div>
+              <dt>Unlock date</dt>
+              <dd>{formatDateTime(letter.unlockAt)}</dd>
+            </div>
+          )}
+          {letter.category && (
+            <div>
+              <dt>Category</dt>
+              <dd>{letter.category}</dd>
+            </div>
+          )}
+          {letter.envelopeColor && (
+            <div>
+              <dt>Envelope colour</dt>
+              <dd>{letter.envelopeColor}</dd>
+            </div>
+          )}
+          {readable && letter.mood && (
+            <div>
+              <dt>Mood</dt>
+              <dd>{letter.mood}</dd>
+            </div>
+          )}
+        </dl>
+        {letter.status === "sealed" && (
+          <>
+            <p>Your words are safely sealed until the day you chose.</p>
+            <Countdown
+              id={id}
+              unlockAt={letter.unlockAt}
+              serverTime={resource.serverTime}
+              receivedAt={resource.receivedAt}
+              onUnlocked={setUnlocked}
+            />
+          </>
+        )}
+        {readable && typeof letter.message === "string" && (
+          <p className={styles.message}>{letter.message}</p>
+        )}
+        {isDraft && <DraftActions letter={letter} onChanged={refresh} />}
+        {notice && (
+          <p className="notice" role="status">
+            {notice}
+          </p>
+        )}
+      </article>
+      {isUnlocked && <ReflectionPanel id={id} />}
+    </>
   );
 }
 
@@ -84,6 +255,7 @@ function LetterDetailsPage() {
       <Link className={styles.back} to="/vault">
         Back to Letter Vault
       </Link>
+      <FlashMessage key={id} />
       <LetterDetail key={id} id={id} />
     </>
   );

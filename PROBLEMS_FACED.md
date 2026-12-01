@@ -21,3 +21,8 @@
 | Database integrity | An edit can arrive after a draft has passed sealing validation                   | The read and the sealing update are separate operations                               | Increment the draft version on each edit and include the validated version in the write filter                            | A stale seal returns a conflict while the newer draft remains editable                    |
 | Date validation    | JavaScript can accept an impossible date such as February 30                     | The Date parser can roll an out-of-range date into the next month                     | Check the timestamp format and compare its local fields with a normalized UTC representation before accepting the instant | A timestamp can be parseable and still describe an invalid calendar date                  |
 | Privacy            | A stored or cached draft response could still expose a message after sealing     | Draft content is private, and a state change does not revoke prior HTTP cache entries | Send `Cache-Control: no-store` and require a permitted state in the query that selects private fields                     | Database access control and cache policy protect different parts of the request           |
+
+## Phase 5
+
+- **A create request can succeed before the connection drops.** The form offers a link to check the vault before creating another draft. If creation was confirmed and sealing failed, it keeps the returned draft ID.
+- **A minute-resolution editor can lose stored precision.** The form retains the exact ISO timestamp when the displayed unlock date and time are left unchanged.
