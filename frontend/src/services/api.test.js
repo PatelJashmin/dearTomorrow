@@ -26,6 +26,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -90,6 +91,51 @@ describe("the Dear Tomorrow API client", () => {
       statusCode: null,
     });
   });
+
+  it("reports a request timeout and sends the write only once", async () => {
+    vi.useFakeTimers();
+    fetchMock.mockImplementation(
+      (_url, { signal }) =>
+        new Promise((_, reject) => {
+          signal.addEventListener("abort", () => reject(signal.reason), {
+            once: true,
+          });
+        }),
+    );
+    const request = createLetter(draft, {
+      signal: new AbortController().signal,
+    });
+    const failure = expect(request).rejects.toMatchObject({
+      kind: "network",
+      message: expect.stringContaining("Try again shortly"),
+    });
+    await vi.advanceTimersByTimeAsync(15_000);
+    await failure;
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves cancellation when a caller aborts a read", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    fetchMock.mockImplementation((_url, { signal }) =>
+      Promise.reject(signal.reason),
+    );
+    await expect(getLetters({ signal: controller.signal })).rejects.toBe(
+      controller.signal.reason,
+    );
+  });
+
+  it.each([502, 503, 504])(
+    "reports a temporary gateway response with status %d",
+    async (status) => {
+      fetchMock.mockResolvedValue(new Response("<html></html>", { status }));
+      await expect(getLetters()).rejects.toMatchObject({
+        kind: "http",
+        statusCode: status,
+        message: expect.stringContaining("temporarily unavailable"),
+      });
+    },
+  );
 
   it.each(["", "http://127.0.0.1:3000"])(
     "reports incorrect configuration %j before fetching",

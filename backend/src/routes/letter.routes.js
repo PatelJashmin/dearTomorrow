@@ -12,16 +12,37 @@ import {
   getReflection,
   upsertReflection,
 } from "../controllers/reflection.controller.js";
+import { connectDatabase } from "../db/index.js";
+import { ApiError } from "../utils/apiError.utils.js";
 
 const letterRouter = Router();
 
-letterRouter.route("/").get(listLetters).post(createDraft);
-letterRouter.patch("/:id/seal", sealDraft);
-letterRouter.route("/:id/reflection").get(getReflection).put(upsertReflection);
+async function requireDatabase(req, res, next) {
+  try {
+    await connectDatabase();
+  } catch (error) {
+    console.error(error.message);
+    throw new ApiError(
+      503,
+      "The database is temporarily unavailable. Try again.",
+    );
+  }
+  next();
+}
+
+letterRouter
+  .route("/")
+  .get(requireDatabase, listLetters)
+  .post(requireDatabase, createDraft);
+letterRouter.patch("/:id/seal", requireDatabase, sealDraft);
+letterRouter
+  .route("/:id/reflection")
+  .get(requireDatabase, getReflection)
+  .put(requireDatabase, upsertReflection);
 letterRouter
   .route("/:id")
-  .get(getLetter)
-  .patch(updateDraft)
-  .delete(deleteDraft);
+  .get(requireDatabase, getLetter)
+  .patch(requireDatabase, updateDraft)
+  .delete(requireDatabase, deleteDraft);
 
 export { letterRouter };

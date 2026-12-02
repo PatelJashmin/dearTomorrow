@@ -15,7 +15,7 @@ function getApiBase() {
     url = new URL(configured);
   } catch {
     throw new ApiError(
-      "Set VITE_API_URL in frontend/.env to the backend API URL, then restart Vite.",
+      "Set VITE_API_URL in the frontend environment, then restart Vite or redeploy the frontend.",
       {
         kind: "configuration",
       },
@@ -41,33 +41,45 @@ function getApiBase() {
 
 async function request(path, { method = "GET", body, signal } = {}) {
   const url = getApiBase() + path;
+  const controller = new AbortController();
+  const abortRequest = () => controller.abort(signal.reason);
+  if (signal?.aborted) abortRequest();
+  else signal?.addEventListener("abort", abortRequest, { once: true });
+  const timeout = setTimeout(() => controller.abort(), 15_000);
   let response;
+  let envelope;
   try {
     response = await fetch(url, {
       method,
-      signal,
+      signal: controller.signal,
       headers: {
         Accept: "application/json",
         ...(body !== undefined && { "Content-Type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-  } catch (cause) {
-    if (signal?.aborted || cause.name === "AbortError") throw cause;
-    throw new ApiError(
-      "Could not reach Dear Tomorrow. Check that the backend is running and try again.",
-      {
-        kind: "network",
-        cause,
-      },
-    );
-  }
-
-  let envelope;
-  try {
     envelope = await response.json();
   } catch (cause) {
-    if (signal?.aborted || cause.name === "AbortError") throw cause;
+    if (signal?.aborted) throw cause;
+    if (controller.signal.aborted || !response) {
+      throw new ApiError(
+        "Dear Tomorrow could not be reached in time. Try again shortly.",
+        {
+          kind: "network",
+          cause,
+        },
+      );
+    }
+    if ([502, 503, 504].includes(response.status)) {
+      throw new ApiError(
+        "Dear Tomorrow is temporarily unavailable. Try again shortly.",
+        {
+          kind: "http",
+          statusCode: response.status,
+          cause,
+        },
+      );
+    }
     throw new ApiError(
       "The backend returned an unreadable response. Check the configured API URL.",
       {
@@ -76,6 +88,9 @@ async function request(path, { method = "GET", body, signal } = {}) {
         cause,
       },
     );
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", abortRequest);
   }
 
   if (!response.ok) {

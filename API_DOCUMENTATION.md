@@ -1,6 +1,6 @@
 # Dear Tomorrow API
 
-The React frontend should use `/api/v1/letters`. The same routes are available under `/api/letters` as specified in the Phase 2 brief. The API is a single-user classroom demonstration without application authentication.
+The React frontend should use `/api/v1/letters`. The same routes are available under `/api/letters` as specified in the Phase 2 brief. The deployed API is a public classroom demonstration for fictional data without application authentication.
 
 | Method | Versioned path                   | Success    | Purpose                                |
 | ------ | -------------------------------- | ---------- | -------------------------------------- |
@@ -36,6 +36,7 @@ Success uses `{ statusCode, data, message, success: true }`. Errors use the foll
 - `415` means the body uses an unsupported media type, character set, or encoding. Send request bodies as `application/json`.
 - `422` means the JSON body or its fields failed validation.
 - `500` returns a generic message for unexpected errors.
+- `503` means MongoDB initialization failed and the letter handler did not run. A later request can retry the connection.
 
 IDs are strings and timestamps are ISO 8601 UTC strings. Responses use `Cache-Control: no-store` to protect private drafts and reflections from being saved by HTTP caches.
 
@@ -51,7 +52,7 @@ List, detail, and sealing responses include an `X-Server-Time` header with the t
 
 ## Frontend integration
 
-Use `VITE_API_URL=http://127.0.0.1:3000/api/v1` and append paths such as `/letters`. Set the backend's `CORS_ORIGIN` to the exact origin serving Vite. For the default development setup, use `http://localhost:5173`.
+Use `VITE_API_URL=http://127.0.0.1:3000/api/v1` locally and append paths such as `/letters`. On Vercel, use `VITE_API_URL=https://<backend-domain>/api/v1` and set the backend's `CORS_ORIGIN` to the exact frontend origin. Local origins on port 5173 are allowed by default. [Deployment setup](README.md#deploy-manually-on-vercel-hobby)
 
 - Send JSON for create, update, and reflection requests. Read successful payloads from `data`.
 - For `422`, display the response message and associate entries in `errors` with the matching form fields. For `409`, refetch the letter before retrying a state-dependent action.

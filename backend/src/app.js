@@ -6,12 +6,14 @@ import { letterRouter } from "./routes/letter.routes.js";
 import { ApiError } from "./utils/apiError.utils.js";
 
 const app = express();
-const corsOrigin = process.env.CORS_ORIGIN?.trim() || "http://localhost:5173";
+const corsOrigin = process.env.CORS_ORIGIN?.trim();
+const allowedOrigins = ["http://localhost:5173", "http://127.0.0.1:5173"];
+if (corsOrigin) allowedOrigins.push(corsOrigin);
 
 app.disable("x-powered-by");
 app.use(
   cors({
-    origin: corsOrigin === "*" ? "*" : [corsOrigin],
+    origin: corsOrigin === "*" ? "*" : allowedOrigins,
     exposedHeaders: ["X-Server-Time"],
   }),
 );
@@ -34,3 +36,4 @@ app.use(() => {
 app.use(handleError);
 
 export { app };
+export default app;

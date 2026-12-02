@@ -143,20 +143,67 @@ try {
   );
   await stop(startup);
 
-  process.env.MONGODB_URI = uri;
-  process.env.CORS_ORIGIN = env.CORS_ORIGIN;
+  const deployedOrigin = "https://dear-tomorrow.example";
+  process.env.MONGODB_URI = "";
+  process.env.CORS_ORIGIN = deployedOrigin;
   const { connectDatabase } = await import("../src/db/index.js");
-  const { app } = await import("../src/app.js");
+  const { default: app } = await import("../src/app.js");
   const { Letter } = await import("../src/models/letter.model.js");
-  connection = await connectDatabase();
   server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
   base = `http://127.0.0.1:${server.address().port}`;
+
+  const preflight = await fetch(base + "/api/v1/letters", {
+    method: "OPTIONS",
+    headers: {
+      Origin: deployedOrigin,
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "content-type",
+    },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(
+    preflight.headers.get("access-control-allow-origin"),
+    deployedOrigin,
+  );
+  await request("GET", "/", 404);
+  await request("GET", "/api/v1/letters/missing/route", 404);
+  await request("GET", "/api/v1/letters", 503);
+
+  const unavailablePort = await freePort();
+  process.env.MONGODB_URI = `mongodb://127.0.0.1:${unavailablePort}/unavailable`;
+  await request("GET", "/api/v1/letters", 503);
+
+  process.env.MONGODB_URI = uri;
+  const [local, deployed, denied] = await Promise.all(
+    [env.CORS_ORIGIN, deployedOrigin, "https://unlisted.example"].map(
+      (origin) =>
+        request("GET", "/api/v1/letters", 200, undefined, { Origin: origin }),
+    ),
+  );
+  assert.equal(
+    local.headers.get("access-control-allow-origin"),
+    env.CORS_ORIGIN,
+  );
+  assert.equal(
+    deployed.headers.get("access-control-allow-origin"),
+    deployedOrigin,
+  );
+  assert.match(
+    deployed.headers.get("access-control-expose-headers"),
+    /X-Server-Time/i,
+  );
+  assert.ok(deployed.headers.get("x-server-time"));
+  assert.equal(denied.headers.get("access-control-allow-origin"), null);
+  connection = await connectDatabase();
   const database = connection.db;
   assert.ok(
     (await database.collection("reflections").indexes()).some(
       (index) => index.key.letterId === 1 && index.unique,
     ),
+  );
+  cases.push(
+    "Default Express export connects on demand and recovers from failed startup",
   );
 
   const draft = await create({});

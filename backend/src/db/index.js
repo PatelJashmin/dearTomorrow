@@ -3,7 +3,18 @@ import mongoose from "mongoose";
 import { Letter } from "../models/letter.model.js";
 import { Reflection } from "../models/reflection.model.js";
 
-async function connectDatabase() {
+let connectionPromise;
+
+function connectDatabase() {
+  // Concurrent requests in the same process share startup and the resulting pool.
+  connectionPromise ??= initializeDatabase().catch((error) => {
+    connectionPromise = undefined;
+    throw error;
+  });
+  return connectionPromise;
+}
+
+async function initializeDatabase() {
   const uri = process.env.MONGODB_URI?.trim();
   if (!uri) {
     throw new Error("MONGODB_URI is required. See backend/.env.example.");
@@ -14,6 +25,7 @@ async function connectDatabase() {
     await mongoose.connect(uri, {
       ...(hasDatabaseName ? {} : { dbName: "dear_tomorrow" }),
       serverSelectionTimeoutMS: 5000,
+      maxPoolSize: 5,
       autoCreate: true,
       autoIndex: true,
     });

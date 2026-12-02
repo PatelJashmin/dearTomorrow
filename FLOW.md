@@ -13,11 +13,14 @@ src/index.js
 
 If the database or listener fails during startup, the process reports the failure and exits with a nonzero status.
 
+On Vercel, the function loads the default Express export from `src/app.js`. The first matching letter request waits for `connectDatabase` before reaching its controller. Concurrent requests share the same initialization and connection pool within the function instance. If initialization fails, the API returns `503` and a later request can retry the connection.
+
 ## Draft operations and the vault
 
 ```text
 src/app.js sets Cache-Control, checks the content type, and parses JSON
   src/routes/letter.routes.js dispatches the letter request
+    requireDatabase waits for MongoDB and the reflection index
     src/controllers/letter.controller.js validates the inputs
       src/services/letter.service.js queries the Letter model
         Edits and deletes match only a draft at the time of the database write
